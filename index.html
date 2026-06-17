@@ -1,0 +1,1491 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Pickleball Tournament</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@400;600;700;900&family=Barlow:wght@400;500;600&display=swap');
+
+  :root {
+    --bg: #0a0f0d;
+    --surface: #111a15;
+    --surface2: #162019;
+    --border: #1e3326;
+    --accent: #00e87a;
+    --accent-dim: #00c462;
+    --accent-glow: rgba(0,232,122,0.15);
+    --warn: #f59e0b;
+    --danger: #ef4444;
+    --text: #e8f5ee;
+    --muted: #6b8f76;
+    --win: #00e87a;
+    --loss: #ef4444;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: 'Barlow', sans-serif;
+    min-height: 100vh;
+  }
+
+  /* ── HEADER ── */
+  header {
+    background: var(--surface);
+    border-bottom: 2px solid var(--accent);
+    padding: 16px 24px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    position: sticky;
+    top: 0;
+    z-index: 100;
+  }
+
+  .logo {
+    font-family: 'Barlow Condensed', sans-serif;
+    font-weight: 900;
+    font-size: 22px;
+    letter-spacing: 2px;
+    color: var(--accent);
+    text-transform: uppercase;
+  }
+
+  .logo span { color: var(--text); }
+
+  .header-meta {
+    font-size: 13px;
+    color: var(--muted);
+    text-align: right;
+  }
+
+  /* ── SETUP SCREEN ── */
+  #setup-screen {
+    max-width: 600px;
+    margin: 48px auto;
+    padding: 0 20px;
+  }
+
+  .setup-title {
+    font-family: 'Barlow Condensed', sans-serif;
+    font-weight: 900;
+    font-size: 42px;
+    line-height: 1;
+    margin-bottom: 8px;
+    color: var(--text);
+  }
+
+  .setup-title .highlight { color: var(--accent); }
+
+  .setup-sub {
+    color: var(--muted);
+    margin-bottom: 36px;
+    font-size: 15px;
+  }
+
+  .field-group {
+    margin-bottom: 24px;
+  }
+
+  .field-group label {
+    display: block;
+    font-weight: 600;
+    font-size: 13px;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+    color: var(--muted);
+    margin-bottom: 10px;
+  }
+
+  .field-group input[type=number],
+  .field-group input[type=text] {
+    width: 100%;
+    background: var(--surface);
+    border: 1.5px solid var(--border);
+    border-radius: 8px;
+    color: var(--text);
+    padding: 12px 16px;
+    font-size: 16px;
+    font-family: 'Barlow', sans-serif;
+    outline: none;
+    transition: border-color .2s;
+  }
+
+  .field-group input:focus {
+    border-color: var(--accent);
+    box-shadow: 0 0 0 3px var(--accent-glow);
+  }
+
+  .courts-row {
+    display: flex;
+    gap: 10px;
+  }
+
+  .court-btn {
+    flex: 1;
+    padding: 12px;
+    background: var(--surface);
+    border: 1.5px solid var(--border);
+    border-radius: 8px;
+    color: var(--muted);
+    font-family: 'Barlow Condensed', sans-serif;
+    font-size: 18px;
+    font-weight: 700;
+    cursor: pointer;
+    transition: all .2s;
+    letter-spacing: 1px;
+  }
+
+  .court-btn.active {
+    background: var(--accent-glow);
+    border-color: var(--accent);
+    color: var(--accent);
+  }
+
+  .players-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 8px;
+    margin-top: 6px;
+  }
+
+  .player-input-wrap {
+    position: relative;
+  }
+
+  .player-num {
+    position: absolute;
+    left: 12px;
+    top: 50%;
+    transform: translateY(-50%);
+    font-family: 'Barlow Condensed', sans-serif;
+    font-weight: 700;
+    font-size: 13px;
+    color: var(--accent);
+    pointer-events: none;
+    width: 18px;
+    text-align: center;
+  }
+
+  .player-input-wrap input {
+    padding-left: 36px !important;
+  }
+
+  .btn-primary {
+    width: 100%;
+    padding: 16px;
+    background: var(--accent);
+    border: none;
+    border-radius: 10px;
+    color: #000;
+    font-family: 'Barlow Condensed', sans-serif;
+    font-weight: 900;
+    font-size: 20px;
+    letter-spacing: 2px;
+    cursor: pointer;
+    text-transform: uppercase;
+    transition: all .2s;
+    margin-top: 8px;
+  }
+
+  .btn-primary:hover {
+    background: var(--accent-dim);
+    transform: translateY(-1px);
+    box-shadow: 0 6px 20px var(--accent-glow);
+  }
+
+  .info-box {
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    border-left: 3px solid var(--accent);
+    border-radius: 8px;
+    padding: 14px 16px;
+    font-size: 14px;
+    color: var(--muted);
+    margin-bottom: 28px;
+    line-height: 1.6;
+  }
+
+  /* ── MAIN TOURNAMENT ── */
+  #tournament-screen { display: none; padding: 20px; max-width: 1100px; margin: 0 auto; }
+
+  .tournament-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 24px;
+    flex-wrap: wrap;
+    gap: 12px;
+  }
+
+  .t-title {
+    font-family: 'Barlow Condensed', sans-serif;
+    font-weight: 900;
+    font-size: 32px;
+    color: var(--text);
+  }
+
+  .t-title .round-badge {
+    background: var(--accent);
+    color: #000;
+    padding: 2px 12px;
+    border-radius: 4px;
+    font-size: 16px;
+    vertical-align: middle;
+    margin-left: 12px;
+  }
+
+  .stats-row {
+    display: flex;
+    gap: 16px;
+    flex-wrap: wrap;
+  }
+
+  .stat-chip {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 6px 14px;
+    font-size: 13px;
+    color: var(--muted);
+  }
+
+  .stat-chip strong { color: var(--accent); font-size: 15px; }
+
+  /* ── LAYOUT 2-COL ── */
+  .main-layout {
+    display: grid;
+    grid-template-columns: 1fr 340px;
+    gap: 20px;
+    align-items: start;
+  }
+
+  @media(max-width:900px) {
+    .main-layout { grid-template-columns: 1fr; }
+  }
+
+  /* ── COURTS ── */
+  .courts-section {}
+
+  .section-label {
+    font-family: 'Barlow Condensed', sans-serif;
+    font-weight: 700;
+    font-size: 12px;
+    text-transform: uppercase;
+    letter-spacing: 2px;
+    color: var(--muted);
+    margin-bottom: 12px;
+  }
+
+  .courts-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+    gap: 14px;
+    margin-bottom: 20px;
+  }
+
+  .court-card {
+    background: var(--surface);
+    border: 1.5px solid var(--border);
+    border-radius: 12px;
+    overflow: hidden;
+    transition: border-color .2s;
+  }
+
+  .court-card.active-match { border-color: var(--accent); }
+
+  .court-header {
+    background: var(--surface2);
+    padding: 10px 16px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    border-bottom: 1px solid var(--border);
+  }
+
+  .court-name {
+    font-family: 'Barlow Condensed', sans-serif;
+    font-weight: 700;
+    font-size: 14px;
+    text-transform: uppercase;
+    letter-spacing: 1.5px;
+    color: var(--accent);
+  }
+
+  .court-status {
+    font-size: 11px;
+    font-weight: 600;
+    text-transform: uppercase;
+    padding: 3px 8px;
+    border-radius: 4px;
+    letter-spacing: 1px;
+  }
+
+  .status-playing { background: rgba(0,232,122,.15); color: var(--accent); }
+  .status-idle { background: rgba(107,143,118,.1); color: var(--muted); }
+
+  .court-body { padding: 14px 16px; }
+
+  .match-team {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 8px 0;
+  }
+
+  .match-team:not(:last-child) { border-bottom: 1px solid var(--border); }
+
+  .team-players {
+    font-family: 'Barlow Condensed', sans-serif;
+    font-weight: 600;
+    font-size: 16px;
+    line-height: 1.3;
+  }
+
+  .team-score {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .score-input {
+    width: 52px;
+    background: var(--bg);
+    border: 1.5px solid var(--border);
+    border-radius: 6px;
+    color: var(--text);
+    font-family: 'Barlow Condensed', sans-serif;
+    font-size: 24px;
+    font-weight: 700;
+    text-align: center;
+    padding: 4px;
+    outline: none;
+    transition: border-color .2s;
+  }
+
+  .score-input:focus { border-color: var(--accent); }
+
+  .vs-badge {
+    text-align: center;
+    font-family: 'Barlow Condensed', sans-serif;
+    font-weight: 900;
+    font-size: 11px;
+    color: var(--muted);
+    letter-spacing: 2px;
+    padding: 4px 0;
+  }
+
+  .btn-confirm {
+    width: 100%;
+    margin-top: 12px;
+    padding: 10px;
+    background: transparent;
+    border: 1.5px solid var(--accent);
+    border-radius: 8px;
+    color: var(--accent);
+    font-family: 'Barlow Condensed', sans-serif;
+    font-size: 14px;
+    font-weight: 700;
+    letter-spacing: 1px;
+    text-transform: uppercase;
+    cursor: pointer;
+    transition: all .2s;
+  }
+
+  .btn-confirm:hover { background: var(--accent-glow); }
+
+  .btn-confirm.confirmed {
+    background: var(--accent-glow);
+    border-color: var(--accent);
+    color: var(--accent);
+    opacity: .5;
+    cursor: default;
+  }
+
+  /* Timer */
+  .timer-wrap {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-top: 10px;
+    padding-top: 10px;
+    border-top: 1px solid var(--border);
+  }
+
+  .timer-display {
+    font-family: 'Barlow Condensed', sans-serif;
+    font-size: 28px;
+    font-weight: 900;
+    color: var(--text);
+    letter-spacing: 2px;
+  }
+
+  .timer-display.warning { color: var(--warn); }
+  .timer-display.expired { color: var(--danger); animation: pulse 1s infinite; }
+
+  @keyframes pulse { 0%,100%{opacity:1} 50%{opacity:.4} }
+
+  .timer-btns { display: flex; gap: 6px; }
+
+  .timer-btn {
+    padding: 6px 12px;
+    border-radius: 6px;
+    border: 1px solid var(--border);
+    background: var(--surface2);
+    color: var(--text);
+    font-size: 13px;
+    cursor: pointer;
+    transition: all .15s;
+  }
+
+  .timer-btn:hover { border-color: var(--accent); color: var(--accent); }
+
+  /* Waiting/bye row */
+  .bye-section {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 12px 16px;
+    margin-bottom: 14px;
+  }
+
+  .bye-label {
+    font-size: 11px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 1.5px;
+    color: var(--muted);
+    margin-bottom: 8px;
+  }
+
+  .bye-players {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+  }
+
+  .bye-chip {
+    background: var(--bg);
+    border: 1px solid var(--border);
+    border-radius: 20px;
+    padding: 4px 12px;
+    font-size: 13px;
+    color: var(--muted);
+  }
+
+  .btn-next-round {
+    width: 100%;
+    padding: 14px;
+    background: var(--accent);
+    border: none;
+    border-radius: 10px;
+    color: #000;
+    font-family: 'Barlow Condensed', sans-serif;
+    font-weight: 900;
+    font-size: 18px;
+    letter-spacing: 2px;
+    cursor: pointer;
+    text-transform: uppercase;
+    transition: all .2s;
+    margin-bottom: 14px;
+  }
+
+  .btn-next-round:hover { background: var(--accent-dim); transform: translateY(-1px); }
+  .btn-next-round:disabled { opacity: .4; cursor: default; transform: none; }
+
+  /* ── LEADERBOARD ── */
+  .leaderboard {
+    background: var(--surface);
+    border: 1.5px solid var(--border);
+    border-radius: 12px;
+    overflow: hidden;
+    position: sticky;
+    top: 80px;
+  }
+
+  .lb-header {
+    background: var(--surface2);
+    padding: 14px 18px;
+    border-bottom: 1px solid var(--border);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+
+  .lb-title {
+    font-family: 'Barlow Condensed', sans-serif;
+    font-weight: 900;
+    font-size: 16px;
+    letter-spacing: 1.5px;
+    text-transform: uppercase;
+    color: var(--text);
+  }
+
+  .lb-body { padding: 8px 0; }
+
+  .lb-row {
+    display: grid;
+    grid-template-columns: 28px 1fr 36px 36px 36px;
+    align-items: center;
+    gap: 6px;
+    padding: 9px 16px;
+    border-bottom: 1px solid rgba(30,51,38,.6);
+    transition: background .3s;
+  }
+
+  .lb-row:last-child { border-bottom: none; }
+
+  .lb-row.top1 { background: rgba(0,232,122,.08); }
+  .lb-row.glow-update { animation: rowGlow .6s ease; }
+
+  @keyframes rowGlow {
+    0% { background: rgba(0,232,122,.25); }
+    100% { background: transparent; }
+  }
+
+  .lb-rank {
+    font-family: 'Barlow Condensed', sans-serif;
+    font-weight: 900;
+    font-size: 16px;
+    color: var(--muted);
+    text-align: center;
+  }
+
+  .lb-row.top1 .lb-rank { color: var(--accent); font-size: 18px; }
+
+  .lb-name {
+    font-weight: 600;
+    font-size: 14px;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  .lb-col-hdr {
+    font-size: 10px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+    color: var(--muted);
+    text-align: center;
+  }
+
+  .lb-col {
+    font-family: 'Barlow Condensed', sans-serif;
+    font-size: 16px;
+    font-weight: 700;
+    text-align: center;
+    color: var(--muted);
+  }
+
+  .lb-wins { color: var(--win); }
+  .lb-losses { color: var(--loss); }
+
+  .crown { font-size: 14px; }
+
+  /* Round history */
+  .round-history {
+    margin-top: 16px;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    overflow: hidden;
+  }
+
+  .history-header {
+    padding: 10px 16px;
+    background: var(--surface2);
+    border-bottom: 1px solid var(--border);
+    font-family: 'Barlow Condensed', sans-serif;
+    font-weight: 700;
+    font-size: 13px;
+    text-transform: uppercase;
+    letter-spacing: 1.5px;
+    color: var(--muted);
+    cursor: pointer;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+  }
+
+  .history-body { display: none; padding: 10px 14px; }
+  .history-body.open { display: block; }
+
+  .hist-round { margin-bottom: 12px; }
+
+  .hist-round-label {
+    font-size: 11px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 1.5px;
+    color: var(--accent);
+    margin-bottom: 6px;
+  }
+
+  .hist-match {
+    font-size: 13px;
+    color: var(--muted);
+    padding: 4px 0;
+    border-bottom: 1px solid rgba(30,51,38,.5);
+    display: flex;
+    justify-content: space-between;
+  }
+
+  .hist-match .winner { color: var(--text); font-weight: 600; }
+
+
+  /* ── EDIT RESULT ── */
+  .btn-edit {
+    width: 100%;
+    margin-top: 6px;
+    padding: 8px;
+    background: transparent;
+    border: 1px dashed var(--border);
+    border-radius: 8px;
+    color: var(--muted);
+    font-family: 'Barlow Condensed', sans-serif;
+    font-size: 13px;
+    font-weight: 600;
+    letter-spacing: 1px;
+    text-transform: uppercase;
+    cursor: pointer;
+    transition: all .2s;
+  }
+  .btn-edit:hover { border-color: var(--warn); color: var(--warn); }
+
+  .btn-reset-tournament {
+    padding: 8px 16px;
+    background: transparent;
+    border: 1.5px solid var(--danger);
+    border-radius: 8px;
+    color: var(--danger);
+    font-family: 'Barlow Condensed', sans-serif;
+    font-size: 13px;
+    font-weight: 700;
+    letter-spacing: 1px;
+    text-transform: uppercase;
+    cursor: pointer;
+    transition: all .2s;
+  }
+  .btn-reset-tournament:hover { background: rgba(239,68,68,.1); }
+
+  .modal-overlay {
+    display: none;
+    position: fixed;
+    inset: 0;
+    background: rgba(0,0,0,.7);
+    z-index: 200;
+    align-items: center;
+    justify-content: center;
+  }
+  .modal-overlay.open { display: flex; }
+  .modal-box {
+    background: var(--surface);
+    border: 1.5px solid var(--border);
+    border-radius: 14px;
+    padding: 28px 28px 24px;
+    max-width: 360px;
+    width: 90%;
+    text-align: center;
+  }
+  .modal-icon { font-size: 40px; margin-bottom: 12px; display: block; }
+  .modal-title {
+    font-family: 'Barlow Condensed', sans-serif;
+    font-weight: 900;
+    font-size: 22px;
+    color: var(--text);
+    margin-bottom: 8px;
+  }
+  .modal-desc { font-size: 14px; color: var(--muted); margin-bottom: 22px; line-height: 1.5; }
+  .modal-btns { display: flex; gap: 10px; }
+  .modal-btn-cancel {
+    flex: 1; padding: 11px; border: 1.5px solid var(--border);
+    border-radius: 8px; background: transparent; color: var(--muted);
+    font-family: 'Barlow Condensed', sans-serif; font-weight: 700;
+    font-size: 15px; letter-spacing: 1px; cursor: pointer; transition: all .2s;
+  }
+  .modal-btn-cancel:hover { border-color: var(--text); color: var(--text); }
+  .modal-btn-confirm {
+    flex: 1; padding: 11px; border: none;
+    border-radius: 8px; background: var(--danger); color: #fff;
+    font-family: 'Barlow Condensed', sans-serif; font-weight: 900;
+    font-size: 15px; letter-spacing: 1px; cursor: pointer; transition: all .2s;
+  }
+  .modal-btn-confirm:hover { background: #dc2626; }
+
+  /* ── END SCREEN ── */
+  #end-screen {
+    display: none;
+    max-width: 600px;
+    margin: 60px auto;
+    padding: 0 20px;
+    text-align: center;
+  }
+
+  .trophy { font-size: 72px; margin-bottom: 16px; display: block; }
+
+  .champion-name {
+    font-family: 'Barlow Condensed', sans-serif;
+    font-weight: 900;
+    font-size: 52px;
+    color: var(--accent);
+    text-shadow: 0 0 40px var(--accent-glow);
+    margin-bottom: 8px;
+  }
+
+  .champion-sub {
+    color: var(--muted);
+    font-size: 16px;
+    margin-bottom: 32px;
+  }
+
+  .final-table {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    overflow: hidden;
+    margin-bottom: 28px;
+    text-align: left;
+  }
+
+  .btn-reset {
+    padding: 14px 32px;
+    background: transparent;
+    border: 1.5px solid var(--accent);
+    border-radius: 10px;
+    color: var(--accent);
+    font-family: 'Barlow Condensed', sans-serif;
+    font-weight: 700;
+    font-size: 18px;
+    letter-spacing: 2px;
+    cursor: pointer;
+    text-transform: uppercase;
+    transition: all .2s;
+  }
+
+  .btn-reset:hover { background: var(--accent-glow); }
+
+  /* round count info */
+  .rounds-info {
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 10px 14px;
+    font-size: 13px;
+    color: var(--muted);
+    margin-bottom: 14px;
+    line-height: 1.7;
+  }
+
+  .rounds-info strong { color: var(--accent); }
+</style>
+</head>
+<body>
+
+<!-- ══════════════ HEADER ══════════════ -->
+<header>
+  <div class="logo">🏓 Pickle<span>Ball</span></div>
+  <div class="header-meta" id="header-meta">Tournament Manager</div>
+</header>
+
+<!-- ══════════════ SETUP ══════════════ -->
+<div id="setup-screen">
+  <div class="setup-title">SETUP <span class="highlight">GIẢI ĐẤU</span></div>
+  <p class="setup-sub">Pickleball đôi · Round Robin cân bằng · 15 phút / trận</p>
+
+  <div class="info-box">
+    📌 Hệ thống tự động tạo lịch sao cho mỗi người chơi <strong>đúng số trận bằng nhau</strong> và <strong>số lượt nghỉ bằng nhau</strong>.
+    Cặp đôi được ghép luân phiên để tránh lặp.
+  </div>
+
+  <div class="field-group">
+    <label>Số người tham gia (14–18)</label>
+    <input type="number" id="inp-players" min="14" max="18" value="16" />
+  </div>
+
+  <div class="field-group">
+    <label>Số sân thi đấu</label>
+    <div class="courts-row">
+      <button class="court-btn" data-c="3" onclick="selectCourts(3)">3 SÂN</button>
+      <button class="court-btn active" data-c="4" onclick="selectCourts(4)">4 SÂN</button>
+    </div>
+  </div>
+
+  <div class="field-group">
+    <label>Số vòng đấu</label>
+    <input type="number" id="inp-rounds" min="3" max="20" value="8" />
+  </div>
+
+  <div class="field-group">
+    <label>Tên người chơi <span style="color:var(--muted);font-weight:400;font-size:11px;">(để trống = tự đặt P1, P2…)</span></label>
+    <div class="players-grid" id="players-grid"></div>
+  </div>
+
+  <button class="btn-primary" onclick="startTournament()">▶ BẮT ĐẦU GIẢI</button>
+</div>
+
+<!-- ══════════════ TOURNAMENT ══════════════ -->
+<div id="tournament-screen">
+  <div class="tournament-header">
+    <div>
+      <div class="t-title">LỊCH ĐẤU <span class="round-badge" id="round-badge">V1</span></div>
+    </div>
+    <div style="display:flex;align-items:center;gap:12px;flex-wrap:wrap"><div class="stats-row" id="stats-row"></div><button class="btn-reset-tournament" onclick="confirmResetTournament()">↺ ĐẶT LẠI GIẢI</button></div>
+  </div>
+
+  <div class="main-layout">
+    <div class="courts-section">
+      <div class="section-label" id="section-label">Vòng 1 · Đang thi đấu</div>
+
+      <div id="bye-section" class="bye-section" style="display:none">
+        <div class="bye-label">⏸ Nghỉ vòng này</div>
+        <div class="bye-players" id="bye-players"></div>
+      </div>
+
+      <div class="courts-grid" id="courts-grid"></div>
+
+      <div class="rounds-info" id="rounds-info"></div>
+
+      <button class="btn-next-round" id="btn-next" onclick="nextRound()">VÒNG TIẾP THEO →</button>
+
+      <div class="round-history">
+        <div class="history-header" onclick="toggleHistory()">
+          📋 Lịch sử các vòng <span id="hist-arrow">▼</span>
+        </div>
+        <div class="history-body" id="history-body"></div>
+      </div>
+    </div>
+
+    <div>
+      <div class="leaderboard">
+        <div class="lb-header">
+          <div class="lb-title">🏆 Bảng xếp hạng</div>
+        </div>
+        <div class="lb-row" style="padding-top:6px;padding-bottom:6px;border-bottom:1px solid var(--border)">
+          <div></div>
+          <div></div>
+          <div class="lb-col-hdr">Trận</div>
+          <div class="lb-col-hdr" style="color:var(--win)">W</div>
+          <div class="lb-col-hdr" style="color:var(--loss)">L</div>
+        </div>
+        <div class="lb-body" id="lb-body"></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ══════════════ END ══════════════ -->
+<div id="end-screen">
+  <span class="trophy">🏆</span>
+  <div class="champion-name" id="champion-name"></div>
+  <div class="champion-sub">Vô địch hôm nay · Pickleball Đôi</div>
+  <div class="final-table" id="final-table"></div>
+  <button class="btn-reset" onclick="resetAll()">↩ CHƠI LẠI</button>
+</div>
+
+<script>
+// ═══════════════════════════════════════════
+//  STATE
+// ═══════════════════════════════════════════
+let state = {
+  players: [],
+  numCourts: 4,
+  totalRounds: 8,
+  currentRound: 0,
+  schedule: [],       // schedule[round] = { matches: [[t1,t2],[t1,t2]…], byes: [] }
+  results: [],        // results[round] = { scores: [{t1s,t2s,winner}], confirmed: [bool] }
+  stats: {},          // stats[name] = {wins, losses, games}
+  timers: {},         // timers[courtIdx]
+  roundConfirmed: false,
+};
+
+// ═══════════════════════════════════════════
+//  SETUP UI
+// ═══════════════════════════════════════════
+function selectCourts(n) {
+  state.numCourts = n;
+  document.querySelectorAll('.court-btn').forEach(b => {
+    b.classList.toggle('active', +b.dataset.c === n);
+  });
+}
+
+const inp = document.getElementById('inp-players');
+inp.addEventListener('input', renderPlayerInputs);
+
+function renderPlayerInputs() {
+  const n = Math.min(18, Math.max(14, +inp.value || 16));
+  const grid = document.getElementById('players-grid');
+  grid.innerHTML = '';
+  for (let i = 1; i <= n; i++) {
+    const wrap = document.createElement('div');
+    wrap.className = 'player-input-wrap';
+    wrap.innerHTML = `<span class="player-num">${i}</span>
+      <input type="text" class="field-group input" placeholder="Người ${i}" id="pname-${i}" style="width:100%;background:var(--surface);border:1.5px solid var(--border);border-radius:8px;color:var(--text);padding:10px 12px 10px 36px;font-size:14px;font-family:Barlow,sans-serif;outline:none;" />`;
+    grid.appendChild(wrap);
+  }
+}
+
+renderPlayerInputs();
+
+
+// ═══════════════════════════════════════════
+//  SCHEDULE GENERATION — Deterministic Balanced
+//  Circular shift guarantees perfect bye/game balance.
+//  Pairing uses greedy min-partner-repeat.
+// ═══════════════════════════════════════════
+
+function gcd(a, b) { return b === 0 ? a : gcd(b, a % b); }
+
+function shuffle(arr) {
+  const a = [...arr];
+  for (let i = a.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [a[i], a[j]] = [a[j], a[i]];
+  }
+  return a;
+}
+
+function generateSchedule(players, numCourts, totalRounds) {
+  const n = players.length;
+  // Use only as many courts as we can fully fill (need 4 per court)
+  const effectiveCourts = Math.min(numCourts, Math.floor(n / 4));
+  const slots = effectiveCourts * 4;      // players active per round
+  const byePerRound = n - slots;          // players sitting per round
+
+  // Shuffle players once for randomness in who gets which rotation slot
+  const rotated = shuffle([...players]);
+
+  // Partner-repeat tracker to improve pairing quality
+  const partnerCount = {};
+  players.forEach(p => {
+    partnerCount[p] = {};
+    players.forEach(q => { partnerCount[p][q] = 0; });
+  });
+
+  const schedule = [];
+
+  for (let r = 0; r < totalRounds; r++) {
+    let playing, byes;
+
+    if (byePerRound === 0) {
+      // Everyone plays every round
+      playing = [...rotated];
+      byes = [];
+    } else {
+      // DETERMINISTIC CIRCULAR SHIFT:
+      // Round r: the bye window starts at index (r * byePerRound) % n
+      // This guarantees every player sits exactly floor/ceil(totalRounds * byePerRound / n) times
+      const start = (r * byePerRound) % n;
+      const byeSet = new Set();
+      for (let i = 0; i < byePerRound; i++) {
+        byeSet.add((start + i) % n);
+      }
+      playing = rotated.filter((_, i) => !byeSet.has(i));
+      byes    = rotated.filter((_, i) =>  byeSet.has(i));
+    }
+
+    // Form court assignments with min partner-repeat
+    const matches = formPairs(playing, partnerCount);
+
+    // Update partner counts
+    matches.forEach(([a, b, c, d]) => {
+      partnerCount[a][b]++; partnerCount[b][a]++;
+      partnerCount[c][d]++; partnerCount[d][c]++;
+    });
+
+    schedule.push({ matches, byes });
+  }
+
+  return schedule;
+}
+
+function formPairs(playing, partnerCount) {
+  const used = new Set();
+  const pairs = [];
+  const pool = [...playing];
+
+  for (let i = 0; i < pool.length; i++) {
+    const a = pool[i];
+    if (used.has(a)) continue;
+    used.add(a);
+
+    // Best partner: fewest shared games with a
+    let bestB = null, bestBScore = Infinity;
+    for (let j = i + 1; j < pool.length; j++) {
+      if (used.has(pool[j])) continue;
+      const s = partnerCount[a][pool[j]] || 0;
+      if (s < bestBScore) { bestBScore = s; bestB = pool[j]; }
+    }
+    if (!bestB) break;
+    used.add(bestB);
+
+    // Best opponent pair: min repeat among themselves
+    const opps = pool.filter(p => !used.has(p));
+    let bestC = null, bestD = null, bestScore = Infinity;
+    for (let x = 0; x < opps.length; x++) {
+      for (let y = x + 1; y < opps.length; y++) {
+        const s = partnerCount[opps[x]][opps[y]] || 0;
+        if (s < bestScore) { bestScore = s; bestC = opps[x]; bestD = opps[y]; }
+      }
+    }
+    if (!bestC) break;
+    used.add(bestC); used.add(bestD);
+    pairs.push([a, bestB, bestC, bestD]);
+  }
+
+  return pairs;
+}
+
+// ═══════════════════════════════════════════
+//  START
+// ═══════════════════════════════════════════
+function startTournament() {
+  const n = Math.min(18, Math.max(14, +document.getElementById('inp-players').value || 16));
+  const rounds = Math.max(1, +document.getElementById('inp-rounds').value || 8);
+
+  const players = [];
+  for (let i = 1; i <= n; i++) {
+    const v = (document.getElementById(`pname-${i}`)?.value || '').trim();
+    players.push(v || `P${i}`);
+  }
+
+  state.players = players;
+  state.totalRounds = rounds;
+  state.currentRound = 0;
+  state.schedule = generateSchedule(players, state.numCourts, rounds);
+  state.results = state.schedule.map(r => ({
+    scores: r.matches.map(() => ({ t1s: '', t2s: '', winner: null })),
+    confirmed: r.matches.map(() => false),
+  }));
+  state.stats = {};
+  players.forEach(p => { state.stats[p] = { wins: 0, losses: 0, games: 0 }; });
+
+  document.getElementById('setup-screen').style.display = 'none';
+  document.getElementById('tournament-screen').style.display = 'block';
+
+  renderRound();
+  renderLeaderboard();
+  updateHeaderMeta();
+}
+
+// ═══════════════════════════════════════════
+//  RENDER ROUND
+// ═══════════════════════════════════════════
+function renderRound() {
+  const r = state.currentRound;
+  const round = state.schedule[r];
+  const res = state.results[r];
+
+  document.getElementById('round-badge').textContent = `V${r + 1}`;
+  document.getElementById('section-label').textContent = `Vòng ${r + 1} / ${state.totalRounds} · Nhập kết quả rồi xác nhận từng sân`;
+
+  // Byes
+  const byeSec = document.getElementById('bye-section');
+  const byeDiv = document.getElementById('bye-players');
+  if (round.byes.length > 0) {
+    byeSec.style.display = 'block';
+    byeDiv.innerHTML = round.byes.map(p => `<span class="bye-chip">🪑 ${p}</span>`).join('');
+  } else {
+    byeSec.style.display = 'none';
+  }
+
+  // Courts
+  const grid = document.getElementById('courts-grid');
+  grid.innerHTML = '';
+
+  round.matches.forEach((group, idx) => {
+    const [a, b, c, d] = group;
+    const r_data = res.scores[idx];
+    const confirmed = res.confirmed[idx];
+
+    const card = document.createElement('div');
+    card.className = `court-card ${confirmed ? '' : 'active-match'}`;
+    card.id = `court-card-${idx}`;
+
+    card.innerHTML = `
+      <div class="court-header">
+        <div class="court-name">Sân ${idx + 1}</div>
+        <div class="court-status ${confirmed ? 'status-idle' : 'status-playing'}">${confirmed ? '✓ Xong' : '▶ Đang đấu'}</div>
+      </div>
+      <div class="court-body">
+        <div class="match-team">
+          <div class="team-players">${a}<br><span style="color:var(--muted);font-size:13px">${b}</span></div>
+          <div class="team-score">
+            <input class="score-input" type="number" min="0" max="21" value="${r_data.t1s}" id="s-${r}-${idx}-1" ${confirmed ? 'disabled' : ''} oninput="syncScore(${r},${idx})">
+          </div>
+        </div>
+        <div class="vs-badge">VS</div>
+        <div class="match-team">
+          <div class="team-players">${c}<br><span style="color:var(--muted);font-size:13px">${d}</span></div>
+          <div class="team-score">
+            <input class="score-input" type="number" min="0" max="21" value="${r_data.t2s}" id="s-${r}-${idx}-2" ${confirmed ? 'disabled' : ''} oninput="syncScore(${r},${idx})">
+          </div>
+        </div>
+        <div class="timer-wrap">
+          <div class="timer-display" id="timer-${idx}">15:00</div>
+          <div class="timer-btns">
+            <button class="timer-btn" onclick="startTimer(${idx})">▶</button>
+            <button class="timer-btn" onclick="resetTimer(${idx})">↺</button>
+          </div>
+        </div>
+        <button class="btn-confirm ${confirmed ? 'confirmed' : ''}" id="btn-confirm-${idx}" onclick="confirmMatch(${r},${idx},'${a}','${b}','${c}','${d}')" ${confirmed ? 'disabled' : ''}>
+          ${confirmed ? '✓ Đã xác nhận' : 'XÁC NHẬN KẾT QUẢ'}
+        </button>
+        <button class="btn-edit" id="btn-edit-${idx}" style="display:${confirmed ? 'block' : 'none'}" onclick="editMatch(${r},${idx})">✏️ Sửa kết quả</button>
+      </div>`;
+
+    grid.appendChild(card);
+
+    // Restore timer display if was running
+    if (state.timers[idx] !== undefined) {
+      updateTimerDisplay(idx, state.timers[idx].remaining);
+    }
+  });
+
+  // Rounds info
+  const n = state.players.length;
+  const effectiveCourts = Math.min(state.numCourts, Math.floor(n / 4));
+  const playersPerRound = effectiveCourts * 4;
+  const byeN = n - playersPerRound;
+  const info = document.getElementById('rounds-info');
+  info.innerHTML = `<strong>${n}</strong> người · <strong>${effectiveCourts}</strong> sân hoạt động · <strong>${byeN}</strong> người nghỉ mỗi vòng · 
+    Mỗi người dự kiến đánh <strong>${Math.round(state.totalRounds * playersPerRound / n)}</strong> trận trong <strong>${state.totalRounds}</strong> vòng`;
+
+  // Next round button
+  checkNextRound();
+
+  // Stats row
+  const statsRow = document.getElementById('stats-row');
+  statsRow.innerHTML = `
+    <div class="stat-chip">Vòng <strong>${r + 1}</strong>/${state.totalRounds}</div>
+    <div class="stat-chip"><strong>${state.players.length}</strong> người chơi</div>
+    <div class="stat-chip"><strong>${state.numCourts}</strong> sân</div>`;
+}
+
+// ═══════════════════════════════════════════
+//  SCORE SYNC & CONFIRM
+// ═══════════════════════════════════════════
+function syncScore(r, idx) {
+  state.results[r].scores[idx].t1s = document.getElementById(`s-${r}-${idx}-1`)?.value || '';
+  state.results[r].scores[idx].t2s = document.getElementById(`s-${r}-${idx}-2`)?.value || '';
+}
+
+function applyMatchStats(winner, a, b, c, d, delta) {
+  if (winner === 1) {
+    state.stats[a].wins += delta; state.stats[b].wins += delta;
+    state.stats[c].losses += delta; state.stats[d].losses += delta;
+  } else {
+    state.stats[c].wins += delta; state.stats[d].wins += delta;
+    state.stats[a].losses += delta; state.stats[b].losses += delta;
+  }
+  state.stats[a].games += delta; state.stats[b].games += delta;
+  state.stats[c].games += delta; state.stats[d].games += delta;
+}
+
+function confirmMatch(roundIdx, matchIdx, a, b, c, d) {
+  const t1s = +(document.getElementById(`s-${roundIdx}-${matchIdx}-1`)?.value || 0);
+  const t2s = +(document.getElementById(`s-${roundIdx}-${matchIdx}-2`)?.value || 0);
+
+  if (t1s === t2s) {
+    alert('Hai đội không thể hoà điểm! Hãy nhập lại.');
+    return;
+  }
+
+  const winner = t1s > t2s ? 1 : 2;
+  state.results[roundIdx].scores[matchIdx] = { t1s, t2s, winner, players: [a,b,c,d] };
+  state.results[roundIdx].confirmed[matchIdx] = true;
+
+  applyMatchStats(winner, a, b, c, d, +1);
+
+  const btn = document.getElementById(`btn-confirm-${matchIdx}`);
+  btn.textContent = '✓ Đã xác nhận';
+  btn.classList.add('confirmed');
+  btn.disabled = true;
+
+  document.getElementById(`s-${roundIdx}-${matchIdx}-1`).disabled = true;
+  document.getElementById(`s-${roundIdx}-${matchIdx}-2`).disabled = true;
+
+  const card = document.getElementById(`court-card-${matchIdx}`);
+  card.classList.remove('active-match');
+  card.querySelector('.court-status').textContent = '✓ Xong';
+  card.querySelector('.court-status').className = 'court-status status-idle';
+
+  const editBtn = document.getElementById(`btn-edit-${matchIdx}`);
+  if (editBtn) editBtn.style.display = 'block';
+
+  renderLeaderboard(true);
+  checkNextRound();
+}
+
+function editMatch(roundIdx, matchIdx) {
+  const sc = state.results[roundIdx].scores[matchIdx];
+  if (!sc || !sc.players) return;
+  const [a,b,c,d] = sc.players;
+
+  applyMatchStats(sc.winner, a, b, c, d, -1);
+
+  state.results[roundIdx].confirmed[matchIdx] = false;
+  state.results[roundIdx].scores[matchIdx] = { t1s: sc.t1s, t2s: sc.t2s, winner: null };
+
+  const i1 = document.getElementById(`s-${roundIdx}-${matchIdx}-1`);
+  const i2 = document.getElementById(`s-${roundIdx}-${matchIdx}-2`);
+  if (i1) { i1.disabled = false; i1.value = sc.t1s; }
+  if (i2) { i2.disabled = false; i2.value = sc.t2s; }
+
+  const btn = document.getElementById(`btn-confirm-${matchIdx}`);
+  if (btn) { btn.textContent = 'XÁC NHẬN KẾT QUẢ'; btn.classList.remove('confirmed'); btn.disabled = false; }
+
+  const editBtn = document.getElementById(`btn-edit-${matchIdx}`);
+  if (editBtn) editBtn.style.display = 'none';
+
+  const card = document.getElementById(`court-card-${matchIdx}`);
+  if (card) {
+    card.classList.add('active-match');
+    card.querySelector('.court-status').textContent = '▶ Đang đấu';
+    card.querySelector('.court-status').className = 'court-status status-playing';
+  }
+
+  renderLeaderboard(true);
+  checkNextRound();
+}
+
+function checkNextRound() {
+  const r = state.currentRound;
+  const allConfirmed = state.results[r].confirmed.every(Boolean);
+  const btn = document.getElementById('btn-next');
+
+  if (r >= state.totalRounds - 1 && allConfirmed) {
+    btn.textContent = '🏆 KẾT THÚC GIẢI';
+    btn.disabled = false;
+  } else {
+    btn.disabled = !allConfirmed;
+    btn.textContent = `VÒNG TIẾP THEO (${r + 2}/${state.totalRounds}) →`;
+  }
+}
+
+// ═══════════════════════════════════════════
+//  NEXT ROUND
+// ═══════════════════════════════════════════
+function nextRound() {
+  // Clear timers
+  Object.values(state.timers).forEach(t => { if (t.interval) clearInterval(t.interval); });
+  state.timers = {};
+
+  if (state.currentRound >= state.totalRounds - 1) {
+    showEndScreen();
+    return;
+  }
+
+  addHistoryEntry(state.currentRound);
+  state.currentRound++;
+  renderRound();
+  renderLeaderboard();
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+}
+
+// ═══════════════════════════════════════════
+//  LEADERBOARD
+// ═══════════════════════════════════════════
+function renderLeaderboard(animate = false) {
+  const sorted = [...state.players].sort((a, b) => {
+    const sa = state.stats[a], sb = state.stats[b];
+    if (sb.wins !== sa.wins) return sb.wins - sa.wins;
+    return sa.losses - sb.losses;
+  });
+
+  const body = document.getElementById('lb-body');
+  body.innerHTML = '';
+
+  sorted.forEach((p, i) => {
+    const s = state.stats[p];
+    const row = document.createElement('div');
+    row.className = `lb-row ${i === 0 ? 'top1' : ''}`;
+    row.id = `lb-row-${p}`;
+    row.innerHTML = `
+      <div class="lb-rank">${i === 0 ? '👑' : i + 1}</div>
+      <div class="lb-name">${p}</div>
+      <div class="lb-col">${s.games}</div>
+      <div class="lb-col lb-wins">${s.wins}</div>
+      <div class="lb-col lb-losses">${s.losses}</div>`;
+    body.appendChild(row);
+
+    if (animate && s.games > 0) {
+      row.classList.add('glow-update');
+      setTimeout(() => row.classList.remove('glow-update'), 700);
+    }
+  });
+}
+
+// ═══════════════════════════════════════════
+//  TIMERS
+// ═══════════════════════════════════════════
+const MATCH_DURATION = 15 * 60; // 15 min in seconds
+
+function startTimer(idx) {
+  if (state.timers[idx]?.interval) return; // already running
+
+  if (!state.timers[idx]) {
+    state.timers[idx] = { remaining: MATCH_DURATION, interval: null };
+  }
+
+  state.timers[idx].interval = setInterval(() => {
+    state.timers[idx].remaining--;
+    updateTimerDisplay(idx, state.timers[idx].remaining);
+    if (state.timers[idx].remaining <= 0) {
+      clearInterval(state.timers[idx].interval);
+      state.timers[idx].interval = null;
+    }
+  }, 1000);
+}
+
+function resetTimer(idx) {
+  if (state.timers[idx]?.interval) clearInterval(state.timers[idx].interval);
+  state.timers[idx] = { remaining: MATCH_DURATION, interval: null };
+  updateTimerDisplay(idx, MATCH_DURATION);
+}
+
+function updateTimerDisplay(idx, remaining) {
+  const el = document.getElementById(`timer-${idx}`);
+  if (!el) return;
+  const m = Math.floor(Math.abs(remaining) / 60);
+  const s = Math.abs(remaining) % 60;
+  el.textContent = `${remaining < 0 ? '+' : ''}${m}:${String(s).padStart(2, '0')}`;
+  el.className = 'timer-display';
+  if (remaining <= 0) el.classList.add('expired');
+  else if (remaining <= 120) el.classList.add('warning');
+}
+
+// ═══════════════════════════════════════════
+//  HISTORY
+// ═══════════════════════════════════════════
+function addHistoryEntry(r) {
+  const round = state.schedule[r];
+  const res = state.results[r];
+  const body = document.getElementById('history-body');
+
+  const div = document.createElement('div');
+  div.className = 'hist-round';
+  div.innerHTML = `<div class="hist-round-label">VÒNG ${r + 1}</div>`;
+
+  round.matches.forEach((group, idx) => {
+    const [a, b, c, d] = group;
+    const sc = res.scores[idx];
+    const w = sc.winner;
+    div.innerHTML += `
+      <div class="hist-match">
+        <span class="${w === 1 ? 'winner' : ''}">${a} & ${b}</span>
+        <span style="color:var(--accent);font-family:'Barlow Condensed',sans-serif;font-weight:700">${sc.t1s} – ${sc.t2s}</span>
+        <span class="${w === 2 ? 'winner' : ''}">${c} & ${d}</span>
+      </div>`;
+  });
+
+  if (round.byes.length > 0) {
+    div.innerHTML += `<div style="font-size:12px;color:var(--muted);margin-top:4px">Nghỉ: ${round.byes.join(', ')}</div>`;
+  }
+
+  body.prepend(div);
+}
+
+function toggleHistory() {
+  const body = document.getElementById('history-body');
+  const arrow = document.getElementById('hist-arrow');
+  body.classList.toggle('open');
+  arrow.textContent = body.classList.contains('open') ? '▲' : '▼';
+}
+
+// ═══════════════════════════════════════════
+//  END SCREEN
+// ═══════════════════════════════════════════
+function showEndScreen() {
+  addHistoryEntry(state.currentRound);
+
+  const sorted = [...state.players].sort((a, b) => {
+    const sa = state.stats[a], sb = state.stats[b];
+    if (sb.wins !== sa.wins) return sb.wins - sa.wins;
+    return sa.losses - sb.losses;
+  });
+
+  document.getElementById('tournament-screen').style.display = 'none';
+  document.getElementById('end-screen').style.display = 'block';
+  document.getElementById('champion-name').textContent = sorted[0];
+
+  const table = document.getElementById('final-table');
+  table.innerHTML = `
+    <div class="lb-row" style="padding:10px 16px;border-bottom:1px solid var(--border);background:var(--surface2)">
+      <div></div><div style="font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:1px;color:var(--muted)">Tên</div>
+      <div class="lb-col-hdr">Trận</div>
+      <div class="lb-col-hdr" style="color:var(--win)">Thắng</div>
+      <div class="lb-col-hdr" style="color:var(--loss)">Thua</div>
+    </div>` +
+    sorted.map((p, i) => {
+      const s = state.stats[p];
+      return `<div class="lb-row ${i === 0 ? 'top1' : ''}">
+        <div class="lb-rank">${i === 0 ? '👑' : i + 1}</div>
+        <div class="lb-name">${p}</div>
+        <div class="lb-col">${s.games}</div>
+        <div class="lb-col lb-wins">${s.wins}</div>
+        <div class="lb-col lb-losses">${s.losses}</div>
+      </div>`;
+    }).join('');
+}
+
+// ═══════════════════════════════════════════
+//  RESET
+// ═══════════════════════════════════════════
+function resetAll() {
+  Object.values(state.timers).forEach(t => { if (t.interval) clearInterval(t.interval); });
+  state = { players:[], numCourts:4, totalRounds:8, currentRound:0, schedule:[], results:[], stats:{}, timers:{} };
+  document.getElementById('end-screen').style.display = 'none';
+  document.getElementById('tournament-screen').style.display = 'none';
+  document.getElementById('setup-screen').style.display = 'block';
+  document.getElementById('history-body').innerHTML = '';
+  renderPlayerInputs();
+}
+
+function confirmResetTournament() {
+  document.getElementById('reset-modal').classList.add('open');
+}
+
+function closeResetModal() {
+  document.getElementById('reset-modal').classList.remove('open');
+}
+
+function doResetTournament() {
+  closeResetModal();
+  state.players.forEach(p => { state.stats[p] = { wins: 0, losses: 0, games: 0 }; });
+  state.results = state.schedule.map(r => ({
+    scores: r.matches.map(() => ({ t1s: '', t2s: '', winner: null })),
+    confirmed: r.matches.map(() => false),
+  }));
+  state.currentRound = 0;
+  Object.values(state.timers).forEach(t => { if (t.interval) clearInterval(t.interval); });
+  state.timers = {};
+  document.getElementById('history-body').innerHTML = '';
+  renderRound();
+  renderLeaderboard();
+  updateHeaderMeta();
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+}
+
+function updateHeaderMeta() {
+  document.getElementById('header-meta').textContent = `${state.players.length} người · ${state.numCourts} sân · ${state.totalRounds} vòng`;
+}
+</script>
+
+<div class="modal-overlay" id="reset-modal" onclick="if(event.target===this)closeResetModal()">
+  <div class="modal-box">
+    <span class="modal-icon">⚠️</span>
+    <div class="modal-title">Đặt lại giải đấu?</div>
+    <div class="modal-desc">Tất cả kết quả, điểm số và bảng xếp hạng sẽ bị xóa. Hành động này không thể hoàn tác.</div>
+    <div class="modal-btns">
+      <button class="modal-btn-cancel" onclick="closeResetModal()">HỦY</button>
+      <button class="modal-btn-confirm" onclick="doResetTournament()">ĐẶT LẠI</button>
+    </div>
+  </div>
+</div>
+
+</body>
+</html>
